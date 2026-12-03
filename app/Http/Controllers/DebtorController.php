@@ -20,6 +20,13 @@ class DebtorController extends Controller
 
     public function show(Debtor $debtor): View
     {
-        return view('debtors.show');
+        $loans = $debtor->loans()
+            ->orderByDesc('id')
+            ->paginate(10);
+
+        return view('debtors.show', [
+            'debtor' => $debtor,
+            'loans' => $loans,
+        ]);
     }
 }

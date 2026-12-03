@@ -19,6 +19,9 @@ class DebtorControllerTest extends TestCase
 
         $response->assertOk()
             ->assertSeeText('Reyes, Ana')
+            ->assertSeeText('ID')
+            ->assertSeeText('Poblacion, Dauis, Bohol')
+            ->assertSeeText('09000000001')
             ->assertSee(route('debtors.show', $debtorId));
     }
 
@@ -31,16 +34,31 @@ class DebtorControllerTest extends TestCase
             ->assertSeeText('No debtors to display.');
     }
 
-    public function test_guests_can_open_the_blank_debtor_page(): void
+    public function test_plural_debtors_url_redirects_to_the_debtor_list(): void
+    {
+        $this->withoutVite();
+        $this->insertDebtor();
+
+        $this->followingRedirects()
+            ->get('/debtors')
+            ->assertOk()
+            ->assertSeeText('Reyes, Ana');
+    }
+
+    public function test_guests_can_view_a_debtor_and_their_loans(): void
     {
         $this->withoutVite();
         $debtorId = $this->insertDebtor();
+        $loanId = $this->insertLoan($debtorId);
 
         $response = $this->get(route('debtors.show', $debtorId));
 
         $response->assertOk()
             ->assertViewIs('debtors.show')
-            ->assertDontSeeText('Ana Reyes');
+            ->assertSeeText('Ana Reyes')
+            ->assertSeeText('Monthly')
+            ->assertSeeText('30,000.00')
+            ->assertSee(route('loans.show', $loanId));
     }
 
     public function test_the_view_page_returns_not_found_for_a_missing_debtor(): void
@@ -62,6 +80,21 @@ class DebtorControllerTest extends TestCase
             'reference_no' => '09000000002',
             'occupation' => 'Teacher',
             'credit_limit' => 30000,
+        ]);
+    }
+
+    private function insertLoan(int $debtorId): int
+    {
+        return DB::table('loans')->insertGetId([
+            'debtor_id' => $debtorId,
+            'type' => 'Monthly',
+            'principal' => 30000,
+            'terms' => 12,
+            'interest_rate' => 0.1,
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
+            'status' => 'approved',
+            'release_date' => '2026-01-01',
         ]);
     }
 }

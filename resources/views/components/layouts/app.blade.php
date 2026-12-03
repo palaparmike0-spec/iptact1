@@ -7,8 +7,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title }} | Lending Demo</title>
 
-        @fonts
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+         <script src="https://cdn.tailwindcss.com"></script>
     </head>
     <body class="min-h-screen bg-stone-100 font-sans text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
         <header class="bg-teal-950 text-white">
@@ -20,6 +19,11 @@
                         @if (request()->routeIs('debtors.index')) aria-current="page" @endif
                         class="inline-flex rounded-lg px-4 py-2 text-sm font-semibold hover:bg-white/15 aria-[current=page]:bg-white/10">
                         Debtors
+                    </a>
+                    <a href="{{ route('loans.index') }}"
+                        @if (request()->routeIs('loans.*')) aria-current="page" @endif
+                        class="inline-flex rounded-lg px-4 py-2 text-sm font-semibold hover:bg-white/15 aria-[current=page]:bg-white/10">
+                        Loans
                     </a>
                 </nav>
             </div>
